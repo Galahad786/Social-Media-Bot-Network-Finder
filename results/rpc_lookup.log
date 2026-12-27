@@ -1,0 +1,4 @@
+[lookup r=1] account=53 group=53 group_size=54
+[lookup r=1] account=0 group=0 group_size=1
+[lookup r=20] account=53 group=53 group_size=54
+[lookup r=20] account=0 group=0 group_size=1
