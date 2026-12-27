@@ -13,6 +13,7 @@ Detects densely connected bot groups inside large undirected social networks usi
 - `client_lookup.py` — account lookup RPC client
 - `client_report.py` — top-groups report RPC client
 - `draw_group.py` — plots one found bot group and sample outside neighbors to `bot_group.png`
+- `dashboard_server.py` & `frontend/` — zero-dependency interactive web dashboard for exploring bot groups, subgraphs, scaling benchmarks, `k`-sweeps, account lookups, and live OpenMP runs
 - `Makefile` — builds `bots_omp` and `bots_mpi` with `-O3` (Linux/WSL OpenMPI and Windows w64devkit + MS-MPI)
 - `run_all.sh` — builds, generates data, sweeps `k`, verifies OpenMP/MPI equality, benchmarks 1/2/4/8 workers, draws `bot_group.png`, and tests concurrent RPC clients
 - `REPORT.md` — measured results, tables, and summary
@@ -41,6 +42,12 @@ RPC service:
 python3 rpc_server.py results/result_500000_k10.txt --port 8000
 python3 client_lookup.py 53 --url http://127.0.0.1:8000
 python3 client_report.py 10 --url http://127.0.0.1:8000
+```
+
+Interactive Web Dashboard:
+
+```bash
+python3 dashboard_server.py --port 8080 --open
 ```
 
 *Note:* `draw_group.py` uses `networkx` if installed and automatically falls back to a built-in spring layout with `matplotlib`.

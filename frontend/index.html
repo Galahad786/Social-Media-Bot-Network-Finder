@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bot Network Finder — Visualization Dashboard</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="6" cy="6" r="2.5"></circle>
+            <circle cx="18" cy="6" r="2.5"></circle>
+            <circle cx="12" cy="18" r="2.5"></circle>
+            <circle cx="12" cy="10" r="2"></circle>
+            <line x1="8" y1="7" x2="10.5" y2="9"></line>
+            <line x1="16" y1="7" x2="13.5" y2="9"></line>
+            <line x1="12" y1="12" x2="12" y2="15.5"></line>
+            <line x1="8.3" y1="6" x2="15.7" y2="6"></line>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">BotNet Finder</div>
+          <div class="brand-sub">OpenMP · MPI · RPC</div>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-btn active" data-view="overview">
+          <span class="nav-icon">◫</span> Overview
+        </button>
+        <button class="nav-btn" data-view="explorer">
+          <span class="nav-icon">◉</span> Network Explorer
+        </button>
+        <button class="nav-btn" data-view="scaling">
+          <span class="nav-icon">◩</span> Scaling Benchmarks
+        </button>
+        <button class="nav-btn" data-view="sweep">
+          <span class="nav-icon">◬</span> k-Sweep Analysis
+        </button>
+        <button class="nav-btn" data-view="lookup">
+          <span class="nav-icon">⌕</span> Lookup &amp; Live Run
+        </button>
+      </nav>
+
+      <div class="sidebar-footer" id="sysInfoBox">
+        <div class="sys-label">System Info</div>
+        <div class="sys-meta">Loading…</div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-area">
+      <header class="topbar">
+        <div>
+          <h1 id="pageTitle">Overview</h1>
+          <p class="subtitle" id="pageSubtitle">Summary of detected bot groups, accuracy, and parallel speedup.</p>
+        </div>
+        <div class="topbar-controls">
+          <label class="control-inline">
+            <span>Result File</span>
+            <select id="resultSelect"></select>
+          </label>
+          <button id="refreshBtn" class="btn btn-ghost" title="Reload data">↻ Refresh</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- View 1: Overview -->
+        <section class="view active" id="view-overview">
+          <div class="kpi-grid" id="overviewKpis"></div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h3>Group Size Distribution</h3>
+                <span class="pill" id="histBadge">All groups</span>
+              </div>
+              <div class="chart-wrap" id="histChart"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>Top Detected Groups</h3>
+                <span class="pill" id="topGroupsBadge">≥ 10 members</span>
+              </div>
+              <div class="table-scroll">
+                <table class="data-table" id="overviewGroupsTable">
+                  <thead>
+                    <tr>
+                      <th>Label</th>
+                      <th>Size</th>
+                      <th>Bots</th>
+                      <th>Normal</th>
+                      <th>Purity</th>
+                      <th>Recall</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h3>Best Speedup Comparison (k = 10)</h3>
+                <span class="pill pill-accent">8 workers</span>
+              </div>
+              <div class="chart-wrap" id="overviewSpeedupChart"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>Generated Reference Plot</h3>
+                <span class="pill">bot_group.png</span>
+              </div>
+              <div class="static-plot-wrap" id="staticPlotBox">
+                <img src="/api/static-plot?name=bot_group.png" alt="Detected bot group plot" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- View 2: Network Explorer -->
+        <section class="view" id="view-explorer">
+          <div class="explorer-layout">
+            <div class="card explorer-list-card">
+              <div class="card-header">
+                <h3>Detected Groups</h3>
+                <input id="groupSearch" type="text" class="input input-sm" placeholder="Filter label or truth ID…" />
+              </div>
+              <div class="table-scroll explorer-scroll">
+                <table class="data-table" id="explorerGroupsTable">
+                  <thead>
+                    <tr>
+                      <th>Label</th>
+                      <th>Size</th>
+                      <th>Purity</th>
+                      <th>Truth</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card explorer-canvas-card">
+              <div class="card-header wrap-gap">
+                <div>
+                  <h3 id="graphTitle">Select a group to inspect</h3>
+                  <div class="graph-meta" id="graphMeta">—</div>
+                </div>
+                <div class="graph-controls">
+                  <label class="toggle-chip">
+                    <input type="checkbox" id="toggleOutside" checked />
+                    <span>Outside neighbors</span>
+                  </label>
+                  <label class="toggle-chip">
+                    <input type="checkbox" id="toggleLabels" />
+                    <span>Node IDs</span>
+                  </label>
+                  <button class="btn btn-sm btn-ghost" id="btnReheat">↻ Relayout</button>
+                  <button class="btn btn-sm btn-ghost" id="btnResetView">⊙ Reset</button>
+                </div>
+              </div>
+
+              <div class="canvas-stage" id="canvasStage">
+                <canvas id="networkCanvas"></canvas>
+                <div class="graph-tooltip" id="graphTooltip"></div>
+                <div class="graph-empty" id="graphEmpty">Pick any detected group on the left to render its interactive subgraph.</div>
+              </div>
+
+              <div class="legend-row">
+                <span class="legend-item"><i class="dot dot-bot"></i> True Bot</span>
+                <span class="legend-item"><i class="dot dot-normal"></i> Normal (Flagged)</span>
+                <span class="legend-item"><i class="dot dot-outside"></i> Outside Neighbor</span>
+                <span class="legend-item"><i class="dot dot-outside-bot"></i> Outside Bot</span>
+                <span class="legend-hint">Drag nodes · Scroll to zoom · Drag background to pan</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- View 3: Scaling Benchmarks -->
+        <section class="view" id="view-scaling">
+          <div class="toolbar">
+            <div class="segmented" id="scalingSizeTabs">
+              <button class="seg-btn active" data-n="10000">N = 10,000</button>
+              <button class="seg-btn" data-n="100000">N = 100,000</button>
+              <button class="seg-btn" data-n="500000">N = 500,000</button>
+            </div>
+            <span class="pill">Benchmark k = 10 · 1, 2, 4, 8 workers</span>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h3>Total Speedup vs Ideal Linear</h3>
+                <span class="pill pill-accent">Higher is better</span>
+              </div>
+              <div class="chart-wrap" id="scalingSpeedupChart"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>Total Runtime (seconds)</h3>
+                <span class="pill">Lower is better</span>
+              </div>
+              <div class="chart-wrap" id="scalingRuntimeChart"></div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h3>OpenMP Time Breakdown</h3>
+                <span class="pill">Step 1 / Step 2</span>
+              </div>
+              <div class="chart-wrap" id="ompBreakdownChart"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>MPI Time Breakdown</h3>
+                <span class="pill">Bcast / Step 1 / Step 2</span>
+              </div>
+              <div class="chart-wrap" id="mpiBreakdownChart"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Measured Timing Rows</h3>
+              <span class="pill" id="scalingTableBadge">timings_omp.csv &amp; timings_mpi.csv</span>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table" id="scalingTable">
+                <thead>
+                  <tr>
+                    <th>Mode</th>
+                    <th>Workers</th>
+                    <th>Bcast (s)</th>
+                    <th>Step 1 (s)</th>
+                    <th>Step 2 (s)</th>
+                    <th>Total (s)</th>
+                    <th>Speedup (Total)</th>
+                    <th>Speedup (Step 1)</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- View 4: k-Sweep Analysis -->
+        <section class="view" id="view-sweep">
+          <div class="toolbar">
+            <div class="segmented" id="sweepSizeTabs">
+              <button class="seg-btn active" data-n="10000">N = 10,000</button>
+              <button class="seg-btn" data-n="100000">N = 100,000</button>
+              <button class="seg-btn" data-n="500000">N = 500,000</button>
+            </div>
+            <span class="pill pill-accent">Sweet spot: k = 10 – 15</span>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h3>True Bot Groups Found (out of 20)</h3>
+                <span class="pill">Recall ≥ 80%, Purity ≥ 50%</span>
+              </div>
+              <div class="chart-wrap" id="sweepFoundChart"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>Normal Accounts Flagged (False Positives)</h3>
+                <span class="pill">Lower is better</span>
+              </div>
+              <div class="chart-wrap" id="sweepFalsePosChart"></div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h3>Strong Edges Surviving Filter</h3>
+                <span class="pill">≥ k common friends</span>
+              </div>
+              <div class="chart-wrap" id="sweepEdgesChart"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>Total Runtime &amp; Rounds vs k</h3>
+                <span class="pill">OpenMP 8 threads</span>
+              </div>
+              <div class="chart-wrap" id="sweepRuntimeChart"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>k-Sweep Results Table</h3>
+              <span class="pill">results/k_sweep.csv</span>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table" id="sweepTable">
+                <thead>
+                  <tr>
+                    <th>k</th>
+                    <th>Strong Edges</th>
+                    <th>Rounds</th>
+                    <th>Total (s)</th>
+                    <th>Found</th>
+                    <th>Detected Grps</th>
+                    <th>Bots Flagged</th>
+                    <th>Normal Flagged</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- View 5: Lookup & Live Run -->
+        <section class="view" id="view-lookup">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h3>Account Lookup</h3>
+                <span class="pill">Direct query</span>
+              </div>
+              <form id="lookupForm" class="form-row">
+                <input id="lookupInput" type="number" class="input" placeholder="Enter account ID (e.g. 10, 0)" required />
+                <button type="submit" class="btn btn-primary">Lookup</button>
+              </form>
+              <div class="quick-chips">
+                <span class="chip-label">Quick try:</span>
+                <button type="button" class="chip" id="tryBotBtn">Top Bot ID</button>
+                <button type="button" class="chip" id="tryNormalBtn">ID 0</button>
+                <button type="button" class="chip" id="tryInvalidBtn">Invalid ID</button>
+              </div>
+              <div id="lookupResult" class="result-panel muted">Enter an account ID to inspect its group membership, status, and neighbors.</div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>Run OpenMP Detector Live</h3>
+                <span class="pill pill-accent" id="ompStatusPill">bots_omp.exe</span>
+              </div>
+              <form id="runForm" class="run-form">
+                <div class="form-grid">
+                  <label>
+                    <span>Dataset (N)</span>
+                    <select id="runDataset"></select>
+                  </label>
+                  <label>
+                    <span>Threshold (k)</span>
+                    <input id="runK" type="number" min="1" max="100" value="10" class="input" />
+                  </label>
+                  <label>
+                    <span>Threads</span>
+                    <input id="runThreads" type="number" min="1" max="16" value="4" class="input" />
+                  </label>
+                </div>
+                <button type="submit" class="btn btn-primary" id="runSubmitBtn">▶ Run Detection</button>
+              </form>
+              <div id="runResult" class="result-panel muted">Runs the compiled OpenMP binary on the selected graph and loads the new output into the dashboard.</div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Global chart tooltip -->
+  <div class="chart-tooltip" id="chartTooltip"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
