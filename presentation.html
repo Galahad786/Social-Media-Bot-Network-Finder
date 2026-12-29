@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Social Media Bot Network Finder — Presentation</title>
+<style>
+  :root {
+    --bg: #0b0f17;
+    --bg-elev: #111827;
+    --card: #151d2e;
+    --card-2: #192338;
+    --border: #253149;
+    --text: #e6ecf5;
+    --muted: #8fa0bc;
+    --accent: #38bdf8;
+    --accent-2: #818cf8;
+    --bot: #fb7185;
+    --ok: #34d399;
+    --warn: #fbbf24;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    overflow: hidden;
+  }
+
+  .deck {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px 20px 66px;
+    background:
+      radial-gradient(900px 500px at 12% 8%, rgba(56, 189, 248, 0.09), transparent 60%),
+      radial-gradient(800px 500px at 90% 90%, rgba(129, 140, 248, 0.09), transparent 60%),
+      var(--bg);
+  }
+
+  .slide {
+    display: none;
+    width: min(1240px, 100%);
+    height: min(698px, 100%);
+    background: linear-gradient(160deg, rgba(21, 29, 46, 0.96), rgba(14, 20, 32, 0.98));
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+    padding: 40px 50px 36px;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .slide.active {
+    display: flex;
+    animation: fadeIn 220ms ease-out;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px) scale(0.992); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .eyebrow {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+
+  h1 {
+    font-size: 50px;
+    line-height: 1.08;
+    margin: 0 0 16px;
+    letter-spacing: -0.025em;
+    background: linear-gradient(120deg, #f8fafc 30%, #38bdf8 72%, #818cf8 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  h2 {
+    font-size: 32px;
+    line-height: 1.15;
+    margin: 0 0 8px;
+    letter-spacing: -0.02em;
+    color: #f8fafc;
+  }
+
+  .subtitle {
+    font-size: 17px;
+    color: var(--muted);
+    margin: 0 0 22px;
+    max-width: 900px;
+  }
+
+  .body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 18px;
+    min-height: 0;
+  }
+
+  .slide-footer {
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid rgba(37, 49, 73, 0.7);
+    display: flex;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: #6f82a0;
+  }
+
+  /* Layout helpers */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: stretch; }
+  .grid-2-wide-left { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 22px; align-items: center; }
+  .grid-2-wide-right { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 22px; align-items: center; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+
+  .card {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px;
+  }
+  .card.accent { border-color: rgba(56, 189, 248, 0.45); background: linear-gradient(180deg, rgba(56, 189, 248, 0.08), var(--card-2)); }
+  .card.ok { border-color: rgba(52, 211, 153, 0.45); background: linear-gradient(180deg, rgba(52, 211, 153, 0.08), var(--card-2)); }
+  .card.bot { border-color: rgba(251, 113, 133, 0.45); background: linear-gradient(180deg, rgba(251, 113, 133, 0.08), var(--card-2)); }
+  .card.indigo { border-color: rgba(129, 140, 248, 0.45); background: linear-gradient(180deg, rgba(129, 140, 248, 0.08), var(--card-2)); }
+
+  .card h3 {
+    margin: 0 0 8px;
+    font-size: 16px;
+    color: #f1f5f9;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card p, .card li {
+    margin: 0;
+    font-size: 14px;
+    color: #c7d2e4;
+    line-height: 1.5;
+  }
+
+  ul.clean {
+    margin: 8px 0 0;
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  /* KPI pills */
+  .kpi {
+    background: rgba(11, 15, 23, 0.65);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 18px;
+  }
+  .kpi .val {
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+  .kpi .lbl {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 5px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .pill {
+    display: inline-block;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.04);
+    color: #cbd5e1;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .pill.cyan { color: var(--accent); border-color: rgba(56,189,248,0.4); background: rgba(56,189,248,0.1); }
+  .pill.green { color: var(--ok); border-color: rgba(52,211,153,0.4); background: rgba(52,211,153,0.1); }
+  .pill.rose { color: var(--bot); border-color: rgba(251,113,133,0.4); background: rgba(251,113,133,0.1); }
+  .pill.indigo { color: var(--accent-2); border-color: rgba(129,140,248,0.4); background: rgba(129,140,248,0.1); }
+
+  .mini-tag {
+    display: inline-block;
+    margin-left: 5px;
+    padding: 1px 6px;
+    font-size: 9.5px;
+    font-weight: 700;
+    border-radius: 4px;
+    background: rgba(52,211,153,0.2);
+    color: var(--ok);
+    vertical-align: middle;
+  }
+
+  .ok { color: var(--ok); font-weight: 700; }
+  .warn { color: var(--warn); font-weight: 700; }
+  .accent { color: var(--accent); font-weight: 700; }
+  .bot { color: var(--bot); font-weight: 700; }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    background: rgba(11, 15, 23, 0.55);
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  th, td {
+    padding: 9px 11px;
+    text-align: center;
+    border-bottom: 1px solid rgba(37, 49, 73, 0.7);
+  }
+  th {
+    background: #1b263b;
+    color: #dbe4f2;
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr.highlight-row td { background: rgba(52, 211, 153, 0.12); color: #f8fafc; }
+  tr.good-row td { background: rgba(56, 189, 248, 0.07); }
+
+  /* Code blocks */
+  pre.cmd {
+    margin: 0;
+    padding: 13px 16px;
+    background: #080c13;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-family: "Cascadia Code", "JetBrains Mono", "Consolas", monospace;
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: #dbeafe;
+    overflow-x: auto;
+  }
+  .code-inline {
+    font-family: "Cascadia Code", "Consolas", monospace;
+    font-size: 0.9em;
+    background: rgba(148, 163, 184, 0.14);
+    padding: 1px 6px;
+    border-radius: 5px;
+    color: #e2e8f0;
+  }
+
+  /* Charts */
+  .chart-wrap {
+    background: rgba(11, 15, 23, 0.6);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 12px 8px;
+  }
+  .chart-svg { width: 100%; height: auto; display: block; }
+
+  /* Plot image */
+  .plot-frame {
+    background: #fff;
+    border-radius: 14px;
+    padding: 8px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    max-height: 440px;
+  }
+  .plot-frame img {
+    max-width: 100%;
+    max-height: 424px;
+    border-radius: 8px;
+    display: block;
+  }
+
+  /* Formula box */
+  .formula {
+    background: rgba(56, 189, 248, 0.09);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 12px;
+    padding: 14px 18px;
+    text-align: center;
+    font-size: 17px;
+    font-weight: 600;
+    color: #f8fafc;
+  }
+
+  /* Imbalance bar */
+  .imb-bar {
+    height: 36px;
+    border-radius: 10px;
+    overflow: hidden;
+    display: flex;
+    border: 1px solid var(--border);
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .imb-seg {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #0b0f17;
+  }
+
+  /* Pipeline flow */
+  .flow {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr;
+    gap: 10px;
+    align-items: stretch;
+  }
+  .flow-arrow {
+    display: flex;
+    align-items: center;
+    font-size: 24px;
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .step-num {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(56, 189, 248, 0.18);
+    color: var(--accent);
+    font-weight: 800;
+    font-size: 13px;
+  }
+
+  /* Controls bar */
+  .controls {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 54px;
+    background: rgba(11, 15, 23, 0.92);
+    backdrop-filter: blur(8px);
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 22px;
+    z-index: 30;
+  }
+  .progress-track {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 54px;
+    height: 3px;
+    background: rgba(37, 49, 73, 0.6);
+    z-index: 31;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    width: 8%;
+    transition: width 220ms ease;
+  }
+  .ctrl-group { display: flex; align-items: center; gap: 8px; }
+  button.ctrl {
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 13px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 150ms, border-color 150ms;
+  }
+  button.ctrl:hover { background: #1e293b; border-color: var(--accent); }
+  button.ctrl:disabled { opacity: 0.35; cursor: default; }
+  button.ctrl.active { border-color: var(--accent); color: var(--accent); background: rgba(56,189,248,0.12); }
+  .counter { font-size: 13px; color: var(--muted); min-width: 66px; text-align: center; font-variant-numeric: tabular-nums; }
+  .hint { font-size: 11.5px; color: #64748b; }
+
+  /* Speaker notes drawer */
+  .notes-panel {
+    display: none;
+    position: fixed;
+    right: 22px;
+    bottom: 68px;
+    width: min(470px, calc(100vw - 44px));
+    max-height: 210px;
+    overflow-y: auto;
+    background: rgba(17, 24, 39, 0.97);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    border-radius: 14px;
+    padding: 14px 18px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+    z-index: 40;
+  }
+  .notes-panel.open { display: block; }
+  .notes-panel .nt {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .notes-panel p { margin: 0; font-size: 13.5px; line-height: 1.55; color: #e2e8f0; }
+
+  /* Overview overlay */
+  .overview {
+    display: none;
+    position: fixed;
+    inset: 0 0 54px 0;
+    background: rgba(7, 10, 16, 0.96);
+    padding: 28px;
+    overflow-y: auto;
+    z-index: 50;
+  }
+  .overview.open { display: block; }
+  .overview-grid {
+    max-width: 1180px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 14px;
+  }
+  .thumb {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    cursor: pointer;
+    transition: border-color 150ms, transform 150ms;
+  }
+  .thumb:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .thumb.current { border-color: var(--ok); background: rgba(52, 211, 153, 0.08); }
+  .thumb .tn { font-size: 11px; color: var(--accent); font-weight: 700; margin-bottom: 4px; }
+  .thumb .tt { font-size: 14.5px; color: #f8fafc; font-weight: 700; }
+
+  /* Print / Export to PDF */
+  @page { size: 1280px 720px; margin: 0; }
+  @media print {
+    html, body { overflow: visible; width: 1280px; height: auto; background: #0b0f17; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .controls, .progress-track, .notes-panel, .overview { display: none !important; }
+    .deck { display: block; padding: 0; width: 1280px; height: auto; background: #0b0f17; }
+    .slide {
+      display: flex !important;
+      width: 1280px;
+      height: 720px;
+      max-width: none;
+      max-height: none;
+      border-radius: 0;
+      border: none;
+      box-shadow: none;
+      page-break-after: always;
+      break-after: page;
+    }
+    .slide:last-of-type {
+      page-break-after: auto;
+      break-after: auto;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="deck" id="deck">
+
+  <!-- SLIDE 1: TITLE -->
+  <section class="slide active" data-title="Title" data-notes="Welcome everyone. Today I am presenting Social Media Bot Network Finder — a parallel graph-analytics system that locates tightly knit fake-account rings inside large social networks of up to 500,000 accounts and 5 million friendships. We built both OpenMP and MPI detectors, checked them against ground truth, wrapped the results in a multi-threaded XML-RPC service, and added an interactive web dashboard.">
+    <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:26px;">
+      <span class="pill cyan">OpenMP</span>
+      <span class="pill indigo">MPI</span>
+      <span class="pill green">Python XML-RPC</span>
+      <span class="pill rose">Interactive Web Dashboard</span>
+    </div>
+    <div class="body" style="justify-content:center; gap:26px;">
+      <div>
+        <div class="eyebrow">Parallel &amp; Distributed Computing Project</div>
+        <h1>Social Media<br/>Bot Network Finder</h1>
+        <p class="subtitle" style="font-size:19px; max-width:760px;">
+          Detecting coordinated fake-account rings in large-scale friendship networks using common-neighbor filtering and label propagation.
+        </p>
+      </div>
+      <div class="grid-4" style="margin-top:8px;">
+        <div class="kpi">
+          <div class="val accent">500K</div>
+          <div class="lbl">Accounts Tested (5M edges)</div>
+        </div>
+        <div class="kpi">
+          <div class="val ok">20 / 20</div>
+          <div class="lbl">Bot Groups Found (k = 2–15)</div>
+        </div>
+        <div class="kpi">
+          <div class="val" style="color:var(--accent-2);">0.22 s</div>
+          <div class="lbl">500K Runtime (8 Threads)</div>
+        </div>
+        <div class="kpi">
+          <div class="val warn">6.76×</div>
+          <div class="lbl">OpenMP Speedup (8 th)</div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>C++17 (-O3) · OpenMP · MS-MPI / OpenMPI · Python 3.11</span>
+      <span>Slide 1 / 12</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 2: PROBLEM -->
+  <section class="slide" data-title="The Problem" data-notes="Real social networks are messy and huge, and popular celebrities (hubs) have lots of friends too — so just counting degree does not work. Coordinated bot rings behave differently: almost every bot in a ring is friends with every other bot (90% internal edge probability), while only keeping 1 to 3 random links to normal users to look less suspicious. Our job is to spot those dense rings automatically without knowing account IDs in advance.">
+    <div class="eyebrow">01 · Motivation</div>
+    <h2>The Problem: Finding Hidden Bot Rings</h2>
+    <p class="subtitle">Simple follower counts fail because real celebrities also have high degree. Bot rings hide inside dense mutual-friendship cliques.</p>
+    <div class="body">
+      <div class="grid-2">
+        <div class="card accent">
+          <h3><span style="color:var(--accent);">●</span> Normal Users (Preferential Attachment)</h3>
+          <svg viewBox="0 0 360 190" style="width:100%; height:175px; margin:6px 0 8px;">
+            <!-- Hub-and-spoke real network -->
+            <g stroke="#334155" stroke-width="1.5">
+              <line x1="180" y1="95" x2="70" y2="45"/><line x1="180" y1="95" x2="60" y2="110"/>
+              <line x1="180" y1="95" x2="90" y2="160"/><line x1="180" y1="95" x2="180" y2="28"/>
+              <line x1="180" y1="95" x2="275" y2="42"/><line x1="180" y1="95" x2="300" y2="108"/>
+              <line x1="180" y1="95" x2="270" y2="160"/><line x1="180" y1="95" x2="155" y2="162"/>
+              <line x1="70" y1="45" x2="180" y2="28"/><line x1="275" y1="42" x2="300" y2="108"/>
+              <line x1="60" y1="110" x2="90" y2="160"/><line x1="300" y1="108" x2="270" y2="160"/>
+              <line x1="275" y1="42" x2="180" y2="28"/>
+            </g>
+            <circle cx="180" cy="95" r="16" fill="#38bdf8" stroke="#0b0f17" stroke-width="2"/>
+            <text x="180" y="99" font-size="9" font-weight="800" fill="#0b0f17" text-anchor="middle">HUB</text>
+            <circle cx="70" cy="45" r="8" fill="#64748b"/><circle cx="60" cy="110" r="8" fill="#64748b"/>
+            <circle cx="90" cy="160" r="8" fill="#64748b"/><circle cx="180" cy="28" r="9" fill="#38bdf8" opacity="0.7"/>
+            <circle cx="275" cy="42" r="9" fill="#38bdf8" opacity="0.7"/><circle cx="300" cy="108" r="8" fill="#64748b"/>
+            <circle cx="270" cy="160" r="8" fill="#64748b"/><circle cx="155" cy="162" r="7" fill="#64748b"/>
+          </svg>
+          <ul class="clean">
+            <li>A few popular <strong>hubs</strong> attract many followers</li>
+            <li>Average degree ≈ <strong>20</strong>, tree-like &amp; sparse locally</li>
+            <li>Random pairs of friends share <strong>very few</strong> mutual friends</li>
+          </ul>
+        </div>
+        <div class="card bot">
+          <h3><span style="color:var(--bot);">●</span> Hidden Bot Group (Dense Clique)</h3>
+          <svg viewBox="0 0 360 190" style="width:100%; height:175px; margin:6px 0 8px;">
+            <!-- Outside bridge edges -->
+            <g stroke="#64748b" stroke-width="1.4" stroke-dasharray="4,4">
+              <line x1="145" y1="68" x2="55" y2="38"/><line x1="132" y1="106" x2="48" y2="145"/>
+              <line x1="215" y1="68" x2="310" y2="42"/><line x1="226" y1="114" x2="312" y2="148"/>
+            </g>
+            <!-- Dense clique edges -->
+            <g stroke="#fb7185" stroke-width="1.3" opacity="0.65">
+              <line x1="145" y1="68" x2="180" y2="50"/><line x1="145" y1="68" x2="215" y2="68"/>
+              <line x1="145" y1="68" x2="226" y2="114"/><line x1="145" y1="68" x2="195" y2="145"/>
+              <line x1="145" y1="68" x2="150" y2="140"/><line x1="145" y1="68" x2="132" y2="106"/>
+              <line x1="180" y1="50" x2="215" y2="68"/><line x1="180" y1="50" x2="226" y2="114"/>
+              <line x1="180" y1="50" x2="195" y2="145"/><line x1="180" y1="50" x2="150" y2="140"/>
+              <line x1="180" y1="50" x2="132" y2="106"/><line x1="215" y1="68" x2="226" y2="114"/>
+              <line x1="215" y1="68" x2="195" y2="145"/><line x1="215" y1="68" x2="150" y2="140"/>
+              <line x1="215" y1="68" x2="132" y2="106"/><line x1="226" y1="114" x2="195" y2="145"/>
+              <line x1="226" y1="114" x2="150" y2="140"/><line x1="195" y1="145" x2="150" y2="140"/>
+              <line x1="195" y1="145" x2="132" y2="106"/><line x1="150" y1="140" x2="132" y2="106"/>
+            </g>
+            <!-- Bot nodes -->
+            <circle cx="145" cy="68" r="9" fill="#fb7185" stroke="#0b0f17" stroke-width="1.5"/>
+            <circle cx="180" cy="50" r="9" fill="#fb7185" stroke="#0b0f17" stroke-width="1.5"/>
+            <circle cx="215" cy="68" r="9" fill="#fb7185" stroke="#0b0f17" stroke-width="1.5"/>
+            <circle cx="226" cy="114" r="9" fill="#fb7185" stroke="#0b0f17" stroke-width="1.5"/>
+            <circle cx="195" cy="145" r="9" fill="#fb7185" stroke="#0b0f17" stroke-width="1.5"/>
+            <circle cx="150" cy="140" r="9" fill="#fb7185" stroke="#0b0f17" stroke-width="1.5"/>
+            <circle cx="132" cy="106" r="9" fill="#fb7185" stroke="#0b0f17" stroke-width="1.5"/>
+            <circle cx="180" cy="100" r="9" fill="#fb7185" stroke="#0b0f17" stroke-width="1.5"/>
+            <!-- Outside normal nodes -->
+            <rect x="47" y="30" width="16" height="16" rx="3" fill="#38bdf8"/>
+            <rect x="40" y="137" width="16" height="16" rx="3" fill="#38bdf8"/>
+            <rect x="302" y="34" width="16" height="16" rx="3" fill="#38bdf8"/>
+            <rect x="304" y="140" width="16" height="16" rx="3" fill="#38bdf8"/>
+          </svg>
+          <ul class="clean">
+            <li><strong>20 hidden groups</strong>, sizes randomly <strong>21–60</strong> (717 total bots)</li>
+            <li><strong>90%</strong> internal edge probability + 1–3 random outside links</li>
+            <li><strong>Key signal:</strong> pairs of bots share <strong>many</strong> mutual friends</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>Goal: maximize bot groups found while minimizing normal accounts wrongly flagged</span>
+      <span>Slide 2 / 12</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 3: ARCHITECTURE & DATA -->
+  <section class="slide" data-title="Architecture & Data" data-notes="Here is the end-to-end pipeline. First, generate.py creates the synthetic friendship network in linear time and shuffles all account IDs so the detectors have zero positional clues. Next, common.hpp loads the edges into a sorted CSR structure shared by both C++ detectors. evaluate.py scores results against ground truth. Finally, rpc_server.py and dashboard_server.py let analysts query and explore results interactively.">
+    <div class="eyebrow">02 · System Architecture</div>
+    <h2>End-to-End Pipeline &amp; Datasets</h2>
+    <p class="subtitle">Fully automated from synthetic graph generation through parallel detection, evaluation, RPC serving, and web visualization.</p>
+    <div class="body">
+      <div class="flow">
+        <div class="card accent">
+          <div style="margin-bottom:8px;"><span class="step-num">1</span> <strong style="margin-left:6px;">Generate</strong></div>
+          <p><span class="code-inline">generate.py</span><br/>Barabási–Albert hubs + 20 dense bot groups + ID shuffle.<br/><br/><span class="pill cyan">O(N + M) linear time</span></p>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="card indigo">
+          <div style="margin-bottom:8px;"><span class="step-num">2</span> <strong style="margin-left:6px;">Detect (C++ -O3)</strong></div>
+          <p><span class="code-inline">common.hpp</span> (CSR)<br/><span class="code-inline">bots_omp.cpp</span><br/><span class="code-inline">bots_mpi.cpp</span><br/><br/><span class="pill indigo">Identical outputs</span></p>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="card ok">
+          <div style="margin-bottom:8px;"><span class="step-num">3</span> <strong style="margin-left:6px;">Evaluate</strong></div>
+          <p><span class="code-inline">evaluate.py</span><br/>Recall ≥ 80% &amp; purity ≥ 50% rule; counts normal flagged.<br/><br/><span class="pill green">11 values of k</span></p>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="card bot">
+          <div style="margin-bottom:8px;"><span class="step-num">4</span> <strong style="margin-left:6px;">Serve &amp; Plot</strong></div>
+          <p><span class="code-inline">rpc_server.py</span> + clients<br/><span class="code-inline">dashboard_server.py</span><br/><span class="code-inline">draw_group.py</span><br/><br/><span class="pill rose">Interactive UI</span></p>
+        </div>
+      </div>
+
+      <table>
+        <thead>
+          <tr><th>Dataset Size (N)</th><th>Edges (M)</th><th>Avg Degree</th><th>Bot Groups</th><th>Total Bots (Group Sizes)</th><th>Seed</th><th>Gen Time</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>10,000</strong></td><td>107,036</td><td>21.41</td><td>20</td><td>717 (21–60)</td><td>42</td><td>0.21 s</td></tr>
+          <tr><td><strong>100,000</strong></td><td>1,007,122</td><td>20.14</td><td>20</td><td>717 (21–60)</td><td>42</td><td>2.75 s</td></tr>
+          <tr><td><strong>500,000</strong></td><td>5,007,092</td><td>20.03</td><td>20</td><td>717 (21–60)</td><td>42</td><td>11.09 s</td></tr>
+        </tbody>
+      </table>
+      <p style="font-size:12.5px; color:var(--muted); margin:0; text-align:center;">
+        All graphs are undirected with no self-loops or duplicate edges; all account IDs are randomly shuffled so hubs and bots are scattered uniformly.
+      </p>
+    </div>
+    <div class="slide-footer">
+      <span>Orchestrated by Makefile &amp; run_all.sh (works on Linux/WSL OpenMPI and Windows w64devkit + MS-MPI)</span>
+      <span>Slide 3 / 12</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 4: ALGORITHM -->
+  <section class="slide" data-title="Two-Step Algorithm" data-notes="The algorithm has only two simple steps. Step 1 keeps only strong friendships — edges whose two accounts share at least k mutual friends, counted using a fast two-pointer sorted-list intersection. That cleanly cuts away the random links between bots and normal users. Step 2 finds connected components in the strong graph using minimum-label propagation: everyone starts with their own ID, then copies their smallest strong neighbor's label each round until nothing changes. Notice the formula: inside a bot group of size 21 with 90% density, two bots expect roughly 15.4 shared friends — which predicts right where k starts breaking small groups apart!">
+    <div class="eyebrow">03 · Core Algorithm</div>
+    <h2>Two-Step Mutual-Friend Detection</h2>
+    <p class="subtitle">Store the graph as Compressed Sparse Row (CSR) with sorted friend lists, then filter weak links and group the survivors.</p>
+    <div class="body">
+      <div class="grid-2">
+        <div class="card accent">
+          <h3><span class="step-num">1</span> Strong-Edge Filtering (Sorted Intersection)</h3>
+          <ul class="clean">
+            <li>For each undirected edge <span class="code-inline">u &lt; v</span>, intersect the sorted neighbor lists of <span class="code-inline">u</span> and <span class="code-inline">v</span> (two-pointer scan).</li>
+            <li>Keep the edge as <strong>strong</strong> if shared friends <span class="code-inline">≥ k</span>.</li>
+            <li><strong>Optimization:</strong> skip immediately if <span class="code-inline">deg(u) &lt; k</span> or <span class="code-inline">deg(v) &lt; k</span>, and exit early once <span class="code-inline">k</span> matches are found.</li>
+            <li>Result at 500K, <span class="code-inline">k = 10</span>: <strong>5,007,092</strong> edges shrink to just <strong>13,778</strong> strong edges!</li>
+          </ul>
+        </div>
+        <div class="card indigo">
+          <h3><span class="step-num" style="background:rgba(129,140,248,0.2);color:var(--accent-2);">2</span> Minimum-Label Propagation</h3>
+          <ul class="clean">
+            <li>Initialize <span class="code-inline">label[v] = v</span> for every account.</li>
+            <li>Each round, update: <span class="code-inline">new[v] = min(label[v], min label[w])</span> across all strong neighbors <span class="code-inline">w</span>.</li>
+            <li>Swap arrays and repeat until <strong>0 labels change</strong>.</li>
+            <li>Every connected component converges to its <strong>unique minimum ID</strong> — 100% deterministic! (Takes only <strong>3–9 rounds</strong>.)</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="formula">
+        Expected shared friends inside a bot group:&nbsp;
+        <span style="color:var(--accent);">E[shared] ≈ 0.9² × (size − 2)</span>
+        &nbsp;&nbsp;→&nbsp;&nbsp;
+        <span style="color:var(--ok);">size 21 ≈ 15.4</span>
+        &nbsp;|&nbsp;
+        <span style="color:var(--warn);">size 40 ≈ 30.8</span>
+        &nbsp;|&nbsp;
+        <span style="color:var(--bot);">size 60 ≈ 47.0</span>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>Evaluation rule: detected group = label with ≥ 10 accounts; bot group found if ≥ 80% recall AND ≥ 50% purity</span>
+      <span>Slide 4 / 12</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 5: PARALLEL DESIGN -->
+  <section class="slide" data-title="OpenMP vs MPI" data-notes="We implemented the exact same algorithm in two parallel models. OpenMP uses shared memory: threads share one CSR copy and use dynamic scheduling to balance heavy celebrity hubs, taking only 5 rounds and zero message passing. MPI uses distributed memory: rank 0 reads and broadcasts the CSR to all processes, each rank owns a contiguous block of accounts, and every round uses MPI_Reduce(MPI_MIN) plus MPI_Bcast. Crucially, both programs write byte-for-byte identical outputs across all tested k values and worker counts.">
+    <div class="eyebrow">04 · Parallelization</div>
+    <h2>OpenMP vs MPI Implementation</h2>
+    <p class="subtitle">Same CSR loader, same intersection routine (<span class="code-inline">common.hpp</span>), two different memory models — verified byte-for-byte identical.</p>
+    <div class="body">
+      <div class="grid-2">
+        <div class="card accent">
+          <h3><span class="pill cyan">Shared Memory</span> bots_omp.cpp</h3>
+          <ul class="clean">
+            <li><strong>One CSR copy</strong> shared in RAM across all threads</li>
+            <li><strong>Step 1:</strong> <span class="code-inline">#pragma omp parallel for schedule(dynamic, 64)</span> balances celebrity hubs automatically</li>
+            <li>Thread-local edge buffers avoid lock contention; merged into a compact symmetric strong-edge CSR</li>
+            <li><strong>Step 2:</strong> two arrays (<span class="code-inline">label</span>, <span class="code-inline">new_label</span>) with <span class="code-inline">reduction(+:changes)</span></li>
+            <li>Zero network/IPC serialization overhead</li>
+          </ul>
+        </div>
+        <div class="card bot">
+          <h3><span class="pill rose">Distributed Memory</span> bots_mpi.cpp</h3>
+          <ul class="clean">
+            <li>Rank 0 reads graph; <strong><span class="code-inline">MPI_Bcast</span></strong> sends sizes then CSR arrays to every rank</li>
+            <li>Each rank gets an equal contiguous block of accounts <span class="code-inline">[u_start, u_end)</span></li>
+            <li><strong>Step 1:</strong> tests only edges <span class="code-inline">u &lt; v</span> where <span class="code-inline">u</span> is inside the rank's block</li>
+            <li><strong>Step 2:</strong> applies <span class="code-inline">min</span> to both ends of local strong edges, then <strong><span class="code-inline">MPI_Reduce(MPI_MIN)</span></strong> to rank 0</li>
+            <li>Rank 0 checks convergence, broadcasts <span class="code-inline">changed</span> &amp; <span class="code-inline">label</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card ok" style="display:flex; align-items:center; justify-content:space-between; padding:14px 22px;">
+        <div>
+          <strong style="color:var(--ok); font-size:15px;">✓ Exact Determinism Verified</strong>
+          <span style="color:#cbd5e1; margin-left:10px; font-size:13.5px;">Byte-for-byte match (<span class="code-inline">cmp</span> / <span class="code-inline">fc /b</span>) across all 11 values of <span class="code-inline">k</span> on 10K and across 1, 2, 4, 8 workers at <span class="code-inline">k = 10</span> on 10K, 100K, and 500K.</span>
+        </div>
+        <span class="pill green">0 diffs</span>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>Compiled with g++ -O3 -std=c++17 -Wall -Wextra (zero warnings) · File I/O excluded from all timings</span>
+      <span>Slide 5 / 12</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 6: K-SWEEP CHARTS -->
+  <section class="slide" data-title="k-Sweep Charts" data-notes="These two charts come directly from our k_sweep.csv measurements across all three graph sizes. On the left, notice the green band from k = 2 to k = 15: all 20 bot groups are found on every size! Only at k = 1 on 10K do loose edges merge groups together (13/20). Past k = 15, smaller bot groups drop below the shared-friend threshold and break apart. On the right (log scale!), normal accounts flagged plunge by more than 300× from 39,336 at k = 1 down to just 114 at k = 15 on the 500,000-account graph.">
+    <div class="eyebrow">05 · Accuracy Analysis</div>
+    <h2>Effect of Threshold <span class="code-inline">k</span> Across All 3 Sizes</h2>
+    <p class="subtitle">Measured across 33 runs (<span class="code-inline">k = 1, 2, 4, 6, 8, 10, 15, 20, 25, 30, 40</span> × 3 graph sizes).</p>
+    <div class="body">
+      <div class="grid-2">
+        <div class="chart-wrap"><svg viewBox="0 0 560 295" class="chart-svg" role="img" aria-label="Bot groups found vs k">
+<rect x="98.8" y="34" width="244.0" height="215" fill="rgba(52,211,153,0.12)" rx="4"/>
+<text x="220.8" y="49" fill="#34d399" font-size="11" font-weight="600" text-anchor="middle">Sweet spot: 20/20 (k = 2–15)</text>
+<line x1="50" y1="249.0" x2="538" y2="249.0" stroke="#253149" stroke-dasharray="3,4"/>
+<text x="42" y="253.0" fill="#8fa0bc" font-size="11" text-anchor="end">0</text>
+<line x1="50" y1="195.2" x2="538" y2="195.2" stroke="#253149" stroke-dasharray="3,4"/>
+<text x="42" y="199.2" fill="#8fa0bc" font-size="11" text-anchor="end">5</text>
+<line x1="50" y1="141.5" x2="538" y2="141.5" stroke="#253149" stroke-dasharray="3,4"/>
+<text x="42" y="145.5" fill="#8fa0bc" font-size="11" text-anchor="end">10</text>
+<line x1="50" y1="87.8" x2="538" y2="87.8" stroke="#253149" stroke-dasharray="3,4"/>
+<text x="42" y="91.8" fill="#8fa0bc" font-size="11" text-anchor="end">15</text>
+<line x1="50" y1="34.0" x2="538" y2="34.0" stroke="#253149" stroke-dasharray="3,4"/>
+<text x="42" y="38.0" fill="#8fa0bc" font-size="11" text-anchor="end">20</text>
+<text x="50.0" y="267" fill="#8fa0bc" font-size="11" text-anchor="middle">1</text>
+<text x="98.8" y="267" fill="#8fa0bc" font-size="11" text-anchor="middle">2</text>
+<text x="147.6" y="267" fill="#8fa0bc" font-size="11" text-anchor="middle">4</text>
+<text x="196.4" y="267" fill="#8fa0bc" font-size="11" text-anchor="middle">6</text>
+<text x="245.2" y="267" fill="#8fa0bc" font-size="11" text-anchor="middle">8</text>
+<text x="294.0" y="267" fill="#8fa0bc" font-size="11" text-anchor="middle">10</text>
+<text x="342.8" y="267" fill="#8fa0bc" font-size="11" text-anchor="middle">15</text>
+<text x="391.6" y="267" fill="#8fa0bc" font-size="11" text-anchor="middle">20</text>
+<text x="440.4" y="267" fill="#8fa0bc" font-size="11" text-anchor="middle">25</text>
+<text x="489.2" y="267" fill="#8fa0bc" font-size="11" text-anchor="middle">30</text>
+<text x="538.0" y="267" fill="#8fa0bc" font-size="11" text-anchor="middle">40</text>
+<text x="294.0" y="287" fill="#9fb0c9" font-size="12" text-anchor="middle">Shared-friends threshold (k)</text>
+<text x="15" y="141.5" fill="#9fb0c9" font-size="12" text-anchor="middle" transform="rotate(-90 15 141.5)">Found / 20</text>
+<polyline fill="none" stroke="#fbbf24" stroke-width="2.6" stroke-dasharray="5,4" points="50.0,109.2 98.8,34.0 147.6,34.0 196.4,34.0 245.2,34.0 294.0,34.0 342.8,34.0 391.6,109.2 440.4,130.8 489.2,184.5 538.0,195.2"/>
+<circle cx="50.0" cy="109.2" r="3.8" fill="#fbbf24" stroke="#0b0f17" stroke-width="1.2"/>
+<circle cx="98.8" cy="34.0" r="3.8" fill="#fbbf24" stroke="#0b0f17" stroke-width="1.2"/>
+<circle cx="147.6" cy="34.0" r="3.8" fill="#fbbf24" stroke="#0b0f17" stroke-width="1.2"/>
+<circle cx="196.4" cy="34.0" r="3.8" fill="#fbbf24" stroke="#0b0f17" stroke-width="1.2"/>
+<circle cx="245.2" cy="34.0" r="3.8" fill="#fbbf24" stroke="#0b0f17" stroke-width="1.2"/>
+<circle cx="294.0" cy="34.0" r="3.8" fill="#fbbf24" stroke="#0b0f17" stroke-width="1.2"/>
+<circle cx="342.8" cy="34.0" r="3.8" fill="#fbbf24" stroke="#0b0f17" stroke-width="1.2"/>
+<circle cx="391.6" cy="109.2" r="3.8" fill="#fbbf24" stroke="#0b0f17" stroke-width="1.2"/>
+<circle cx="440.4" cy="130.8" r="3.8" fill="#fbbf24" stroke="#0b0f17" stroke-width="1.2"/>
+<circle cx="489.2" cy="184.5" r="3.8" fill="#fbbf24" stroke="#0b0f17" stroke-width="1.2"/>
+<circle cx="538.0" cy="195.2" r="3.8" fill="#fbbf24" stroke="#0b0f17" stroke-width="1.2"/>
+<polyline fill="none" stroke="#818cf8" stroke-width="2.6" points="50.0,34.0 98.8,34.0 147.6,34.0 196.4,34.0 245.2,34.0 294.0,34.0 342.8,34.0 391.6,87.8 440.4,130.8 489.2,173.8 538.0,195.2"/>
+<circle cx="50.0" cy="34.0" r="3.8" fill="#818cf8" stroke="#0b0f17" stroke-width="1.2"/>
+<circle cx="98.8" cy="34.0" r="3.8" fill="#818cf8" stroke="#0b0f17" stroke-width="1.2"/>
+<circle cx="147.6" cy="34.0" r="3.8" fill="#818cf8" stroke="#0b0f17" stroke-width="1.2"/>
+<circle cx="196.4" cy="34.0" r="3.8" fill="#818cf8" stroke="#0b0f17" stroke-width="1.2"/>
+<circle cx="245.2" cy="34.0" r="3.8" fill="#818cf8" stroke="#0b0f17" stroke-width="1.2"/>
+<circle cx="294.0" cy="34.0" r="3.8" fill="#818cf8" stroke="#0b0f17" stroke-width="1.2"/>
+<circle cx="342.8" cy="34.0" r="3.8" fill="#818cf8" stroke="#0b0f17" stroke-width="1.2"/>
+<circle cx="391.6" cy="87.8" r="3.8" fill="#818cf8" stroke="#0b0f17" stroke-width="1.2"/>
+<circle cx="440.4" cy="130.8" r="3.8" fill="#818cf8" stroke="#0b0f17" stroke-width="1.2"/>
+<circle cx="489.2" cy="173.8" r="3.8" fill="#818cf8" stroke="#0b0f17" stroke-width="1.2"/>
+<circle cx="538.0" cy="195.2" r="3.8" fill="#818cf8" stroke="#0b0f17" stroke-width="1.2"/>
+<polyline fill="none" stroke="#38bdf8" stroke-width="2.6" points="50.0,34.0 98.8,34.0 147.6,34.0 196.4,34.0 245.2,34.0 294.0,34.0 342.8,34.0 391.6,87.8 440.4,130.8 489.2,173.8 538.0,195.2"/>
+<circle cx="50.0" cy="34.0" r="3.8" fill="#38bdf8" stroke="#0b0f17" stroke-width="1.2"/>
+<circle cx="98.8" cy="34.0" r="3.8" fill="#38bdf8" stroke="#0b0f17" stroke-width="1.2"/>
+<circle cx="147.6" cy="34.0" r="3.8" fill="#38bdf8" stroke="#0b0f17" stroke-width="1.2"/>
+<circle cx="196.4" cy="34.0" r="3.8" fill="#38bdf8" stroke="#0b0f17" stroke-width="1.2"/>
+<circle cx="245.2" cy="34.0" r="3.8" fill="#38bdf8" stroke="#0b0f17" stroke-width="1.2"/>
+<circle cx="294.0" cy="34.0" r="3.8" fill="#38bdf8" stroke="#0b0f17" stroke-width="1.2"/>
+<circle cx="342.8" cy="34.0" r="3.8" fill="#38bdf8" stroke="#0b0f17" stroke-width="1.2"/>
+<circle cx="391.6" cy="87.8" r="3.8" fill="#38bdf8" stroke="#0b0f17" stroke-width="1.2"/>
+<circle cx="440.4" cy="130.8" r="3.8" fill="#38bdf8" stroke="#0b0f17" stroke-width="1.2"/>
+<circle cx="489.2" cy="173.8" r="3.8" fill="#38bdf8" stroke="#0b0f17" stroke-width="1.2"/>
+<circle cx="538.0" cy="195.2" r="3.8" fill="#38bdf8" stroke="#0b0f17" stroke-width="1.2"/>
+<text x="50" y="19" fill="#e6ecf5" font-size="13" font-weight="700">Bot Groups Found (out of 20)</text>
+<line x1="363" y1="15" x2="377" y2="15" stroke="#fbbf24" stroke-width="2.8"/>
+<text x="382" y="19" fill="#cbd5e1" font-size="11">10K</text>
+<line x1="425" y1="15" x2="439" y2="15" stroke="#818cf8" stroke-width="2.8"/>
+<text x="444" y="19" fill="#cbd5e1" font-size="11">100K</text>
+<line x1="487" y1="15" x2="501" y2="15" stroke="#38bdf8" stroke-width="2.8"/>
+<text x="506" y="19" fill="#cbd5e1" font-size="11">500K</text>
+</svg></div>
+        <div class="chart-wrap"><svg viewBox="0 0 560 295" class="chart-svg" role="img" aria-label="Normal accounts flagged vs k">
+<rect x="298.0" y="34" width="48.0" height="215" fill="rgba(52,211,153,0.12)" rx="4"/>
+<text x="322.0" y="49" fill="#34d399" font-size="10.5" font-weight="600" text-anchor="middle">k = 10–15</text>
+<line x1="58" y1="249.0" x2="538" y2="249.0" stroke="#253149" stroke-dasharray="3,4"/>
+<text x="50" y="253.0" fill="#8fa0bc" font-size="11" text-anchor="end">10</text>
+<line x1="58" y1="192.4" x2="538" y2="192.4" stroke="#253149" stroke-dasharray="3,4"/>
+<text x="50" y="196.4" fill="#8fa0bc" font-size="11" text-anchor="end">100</text>
+<line x1="58" y1="135.8" x2="538" y2="135.8" stroke="#253149" stroke-dasharray="3,4"/>
+<text x="50" y="139.8" fill="#8fa0bc" font-size="11" text-anchor="end">1K</text>
+<line x1="58" y1="79.3" x2="538" y2="79.3" stroke="#253149" stroke-dasharray="3,4"/>
+<text x="50" y="83.3" fill="#8fa0bc" font-size="11" text-anchor="end">10K</text>
+<line x1="58" y1="39.7" x2="538" y2="39.7" stroke="#253149" stroke-dasharray="3,4"/>
+<text x="50" y="43.7" fill="#8fa0bc" font-size="11" text-anchor="end">50K</text>
+<text x="58.0" y="267" fill="#8fa0bc" font-size="11" text-anchor="middle">1</text>
+<text x="106.0" y="267" fill="#8fa0bc" font-size="11" text-anchor="middle">2</text>
+<text x="154.0" y="267" fill="#8fa0bc" font-size="11" text-anchor="middle">4</text>
+<text x="202.0" y="267" fill="#8fa0bc" font-size="11" text-anchor="middle">6</text>
+<text x="250.0" y="267" fill="#8fa0bc" font-size="11" text-anchor="middle">8</text>
+<text x="298.0" y="267" fill="#8fa0bc" font-size="11" text-anchor="middle">10</text>
+<text x="346.0" y="267" fill="#8fa0bc" font-size="11" text-anchor="middle">15</text>
+<text x="394.0" y="267" fill="#8fa0bc" font-size="11" text-anchor="middle">20</text>
+<text x="442.0" y="267" fill="#8fa0bc" font-size="11" text-anchor="middle">25</text>
+<text x="490.0" y="267" fill="#8fa0bc" font-size="11" text-anchor="middle">30</text>
+<text x="538.0" y="267" fill="#8fa0bc" font-size="11" text-anchor="middle">40</text>
+<text x="298.0" y="287" fill="#9fb0c9" font-size="12" text-anchor="middle">Shared-friends threshold (k)</text>
+<text x="15" y="141.5" fill="#9fb0c9" font-size="12" text-anchor="middle" transform="rotate(-90 15 141.5)">Normal Flagged (log)</text>
+<polyline fill="none" stroke="#fbbf24" stroke-width="2.6" points="58.0,92.2 106.0,108.9 154.0,139.9 202.0,160.3 250.0,174.4 298.0,184.9 346.0,203.4 394.0,212.6 442.0,225.5 490.0,230.8 538.0,244.5"/>
+<circle cx="58.0" cy="92.2" r="3.8" fill="#fbbf24" stroke="#0b0f17" stroke-width="1.2"/>
+<circle cx="106.0" cy="108.9" r="3.8" fill="#fbbf24" stroke="#0b0f17" stroke-width="1.2"/>
+<circle cx="154.0" cy="139.9" r="3.8" fill="#fbbf24" stroke="#0b0f17" stroke-width="1.2"/>
+<circle cx="202.0" cy="160.3" r="3.8" fill="#fbbf24" stroke="#0b0f17" stroke-width="1.2"/>
+<circle cx="250.0" cy="174.4" r="3.8" fill="#fbbf24" stroke="#0b0f17" stroke-width="1.2"/>
+<circle cx="298.0" cy="184.9" r="3.8" fill="#fbbf24" stroke="#0b0f17" stroke-width="1.2"/>
+<circle cx="346.0" cy="203.4" r="3.8" fill="#fbbf24" stroke="#0b0f17" stroke-width="1.2"/>
+<circle cx="394.0" cy="212.6" r="3.8" fill="#fbbf24" stroke="#0b0f17" stroke-width="1.2"/>
+<circle cx="442.0" cy="225.5" r="3.8" fill="#fbbf24" stroke="#0b0f17" stroke-width="1.2"/>
+<circle cx="490.0" cy="230.8" r="3.8" fill="#fbbf24" stroke="#0b0f17" stroke-width="1.2"/>
+<circle cx="538.0" cy="244.5" r="3.8" fill="#fbbf24" stroke="#0b0f17" stroke-width="1.2"/>
+<polyline fill="none" stroke="#818cf8" stroke-width="2.6" points="58.0,60.9 106.0,92.1 154.0,130.8 202.0,150.8 250.0,165.5 298.0,176.6 346.0,194.2 394.0,207.1 442.0,212.6 490.0,223.7 538.0,233.2"/>
+<circle cx="58.0" cy="60.9" r="3.8" fill="#818cf8" stroke="#0b0f17" stroke-width="1.2"/>
+<circle cx="106.0" cy="92.1" r="3.8" fill="#818cf8" stroke="#0b0f17" stroke-width="1.2"/>
+<circle cx="154.0" cy="130.8" r="3.8" fill="#818cf8" stroke="#0b0f17" stroke-width="1.2"/>
+<circle cx="202.0" cy="150.8" r="3.8" fill="#818cf8" stroke="#0b0f17" stroke-width="1.2"/>
+<circle cx="250.0" cy="165.5" r="3.8" fill="#818cf8" stroke="#0b0f17" stroke-width="1.2"/>
+<circle cx="298.0" cy="176.6" r="3.8" fill="#818cf8" stroke="#0b0f17" stroke-width="1.2"/>
+<circle cx="346.0" cy="194.2" r="3.8" fill="#818cf8" stroke="#0b0f17" stroke-width="1.2"/>
+<circle cx="394.0" cy="207.1" r="3.8" fill="#818cf8" stroke="#0b0f17" stroke-width="1.2"/>
+<circle cx="442.0" cy="212.6" r="3.8" fill="#818cf8" stroke="#0b0f17" stroke-width="1.2"/>
+<circle cx="490.0" cy="223.7" r="3.8" fill="#818cf8" stroke="#0b0f17" stroke-width="1.2"/>
+<circle cx="538.0" cy="233.2" r="3.8" fill="#818cf8" stroke="#0b0f17" stroke-width="1.2"/>
+<polyline fill="none" stroke="#fb7185" stroke-width="2.6" points="58.0,45.6 106.0,84.7 154.0,125.6 202.0,145.9 250.0,159.4 298.0,172.0 346.0,189.2 394.0,200.8 442.0,209.9 490.0,215.6 538.0,229.6"/>
+<circle cx="58.0" cy="45.6" r="3.8" fill="#fb7185" stroke="#0b0f17" stroke-width="1.2"/>
+<circle cx="106.0" cy="84.7" r="3.8" fill="#fb7185" stroke="#0b0f17" stroke-width="1.2"/>
+<circle cx="154.0" cy="125.6" r="3.8" fill="#fb7185" stroke="#0b0f17" stroke-width="1.2"/>
+<circle cx="202.0" cy="145.9" r="3.8" fill="#fb7185" stroke="#0b0f17" stroke-width="1.2"/>
+<circle cx="250.0" cy="159.4" r="3.8" fill="#fb7185" stroke="#0b0f17" stroke-width="1.2"/>
+<circle cx="298.0" cy="172.0" r="3.8" fill="#fb7185" stroke="#0b0f17" stroke-width="1.2"/>
+<circle cx="346.0" cy="189.2" r="3.8" fill="#fb7185" stroke="#0b0f17" stroke-width="1.2"/>
+<circle cx="394.0" cy="200.8" r="3.8" fill="#fb7185" stroke="#0b0f17" stroke-width="1.2"/>
+<circle cx="442.0" cy="209.9" r="3.8" fill="#fb7185" stroke="#0b0f17" stroke-width="1.2"/>
+<circle cx="490.0" cy="215.6" r="3.8" fill="#fb7185" stroke="#0b0f17" stroke-width="1.2"/>
+<circle cx="538.0" cy="229.6" r="3.8" fill="#fb7185" stroke="#0b0f17" stroke-width="1.2"/>
+<text x="66.0" y="49.6" fill="#fb7185" font-size="10.5" font-weight="700">39,336</text>
+<text x="346.0" y="179.2" fill="#34d399" font-size="10.5" font-weight="700" text-anchor="middle">114</text>
+<text x="58" y="19" fill="#e6ecf5" font-size="13" font-weight="700">Normal Accounts Flagged (log)</text>
+<line x1="363" y1="15" x2="377" y2="15" stroke="#fbbf24" stroke-width="2.8"/>
+<text x="382" y="19" fill="#cbd5e1" font-size="11">10K</text>
+<line x1="425" y1="15" x2="439" y2="15" stroke="#818cf8" stroke-width="2.8"/>
+<text x="444" y="19" fill="#cbd5e1" font-size="11">100K</text>
+<line x1="487" y1="15" x2="501" y2="15" stroke="#fb7185" stroke-width="2.8"/>
+<text x="506" y="19" fill="#cbd5e1" font-size="11">500K</text>
+</svg></div>
+      </div>
+      <div class="grid-3">
+        <div class="kpi" style="padding:12px 16px;">
+          <div class="val bot" style="font-size:22px;">k = 1 (Too Loose)</div>
+          <div class="lbl" style="text-transform:none; letter-spacing:0; font-size:12.5px; margin-top:4px;">39,336 normal accounts flagged at 500K; 10K merges blobs (13/20).</div>
+        </div>
+        <div class="kpi" style="padding:12px 16px; border-color:rgba(52,211,153,0.5);">
+          <div class="val ok" style="font-size:22px;">k = 10–15 (Sweet Spot)</div>
+          <div class="lbl" style="text-transform:none; letter-spacing:0; font-size:12.5px; margin-top:4px;">20/20 found on all sizes; only 114 normal flagged at 500K (k = 15).</div>
+        </div>
+        <div class="kpi" style="padding:12px 16px;">
+          <div class="val warn" style="font-size:22px;">k ≥ 20 (Too Strict)</div>
+          <div class="lbl" style="text-transform:none; letter-spacing:0; font-size:12.5px; margin-top:4px;">Smaller rings fracture: 13–15/20 at k = 20, only 5/20 at k = 40.</div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>Data source: results/k_sweep.csv (OpenMP, 8 threads)</span>
+      <span>Slide 6 / 12</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 7: DIRECT ANSWER + TABLE -->
+  <section class="slide" data-title="Direct Answer" data-notes="This slide directly answers the supervisor's question: How many of the 20 bot groups were found, how many normal accounts were flagged, and how does k change this? At k = 15 — our best operating point — we found 20 out of 20 bot groups on every size, flagged only 64, 93, and 114 normal accounts (that is 0.02% of the 500,000-account graph!), and ran 500K in 0.158 seconds. Notice also why runtime drops as k grows: our degree filter and early-exit intersection skip more work.">
+    <div class="eyebrow">06 · Key Findings</div>
+    <h2>Direct Answer for the Supervisor</h2>
+    <p class="subtitle">“How many of the 20 bot groups were found, how many normal accounts were flagged, and how does <span class="code-inline">k</span> change this?”</p>
+    <div class="body">
+      <div class="grid-3">
+        <div class="kpi">
+          <div class="val ok">20 / 20</div>
+          <div class="lbl">Bot groups found for k = 2–15 on every graph size</div>
+        </div>
+        <div class="kpi">
+          <div class="val accent">64 / 93 / 114</div>
+          <div class="lbl">Normal flagged at k = 15 (10K / 100K / 500K — 0.02% FP)</div>
+        </div>
+        <div class="kpi">
+          <div class="val" style="color:var(--accent-2);">713 / 717</div>
+          <div class="lbl">Individual bots caught at 500K, k = 15 (99.4% recall)</div>
+        </div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>k</th>
+            <th>10K Found</th><th>10K Normal</th>
+            <th>100K Found</th><th>100K Normal</th>
+            <th>500K Found</th><th>500K Normal</th>
+            <th>500K Bots</th><th>500K Time</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>1</strong></td><td>13/20</td><td>5,914</td><td>20/20</td><td>21,130</td><td>20/20</td><td>39,336</td><td>717/717</td><td>0.536 s</td></tr>
+<tr><td><strong>2</strong></td><td>20/20</td><td>2,996</td><td>20/20</td><td>5,922</td><td>20/20</td><td>8,000</td><td>717/717</td><td>0.382 s</td></tr>
+<tr><td><strong>4</strong></td><td>20/20</td><td>848</td><td>20/20</td><td>1,229</td><td>20/20</td><td>1,520</td><td>717/717</td><td>0.410 s</td></tr>
+<tr class="good-row"><td><strong>10</strong></td><td>20/20</td><td>136</td><td>20/20</td><td>190</td><td>20/20</td><td>230</td><td>717/717</td><td>0.230 s</td></tr>
+<tr class="highlight-row"><td><strong>15</strong> <span class="mini-tag">BEST</span></td><td>20/20</td><td>64</td><td>20/20</td><td>93</td><td>20/20</td><td>114</td><td>713/717</td><td>0.158 s</td></tr>
+<tr><td><strong>20</strong></td><td>13/20</td><td>44</td><td>15/20</td><td>55</td><td>15/20</td><td>71</td><td>616/717</td><td>0.097 s</td></tr>
+<tr><td><strong>40</strong></td><td>5/20</td><td>12</td><td>5/20</td><td>19</td><td>5/20</td><td>22</td><td>304/717</td><td>0.047 s</td></tr>
+        </tbody>
+      </table>
+      <p style="font-size:12.5px; color:var(--muted); margin:0; text-align:center;">
+        At <span class="code-inline">k = 10</span>, all 3 sizes detect 21 groups total: the <strong>20 exact bot groups</strong> plus <strong>1 tight cluster of popular normal hubs</strong> (size 136 / 190 / 230).
+      </p>
+    </div>
+    <div class="slide-footer">
+      <span>Higher k also runs faster because degree filtering &amp; early-exit intersections skip low-degree edges</span>
+      <span>Slide 7 / 12</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 8: BOT GROUP VISUALIZATION -->
+  <section class="slide" data-title="Detected Bot Group" data-notes="Here is an actual detected bot group plotted directly from the 500,000-account graph at k = 10 using draw_group.py. All 33 bots in group 15 sit tightly packed in the center with 477 out of 528 possible internal friendships — a density of 90.3%. The blue squares are 12 of its 69 outside normal neighbors. Our detector recovered 100% of the bots with 100% purity — not a single normal account leaked into this group.">
+    <div class="eyebrow">07 · Visual Proof</div>
+    <h2>Anatomy of a Detected Bot Group</h2>
+    <p class="subtitle">Real subgraph extracted from <span class="code-inline">N = 500,000, k = 10</span> by <span class="code-inline">draw_group.py</span> — showing all internal links and sampled outside neighbors.</p>
+    <div class="body">
+      <div class="grid-2-wide-left">
+        <div class="plot-frame">
+          <img src="bot_group.png" alt="Detected Bot Group 15 plot" />
+        </div>
+        <div style="display:flex; flex-direction:column; gap:14px;">
+          <div class="card bot">
+            <h3>Bot Group 15 (label 1131)</h3>
+            <ul class="clean">
+              <li><strong>33 bot accounts</strong> in one tight cluster</li>
+              <li><strong>477 / 528</strong> internal edges (<strong>0.903 density</strong>)</li>
+              <li><strong>12 / 69</strong> outside normal neighbors shown (dashed gray bridges)</li>
+            </ul>
+          </div>
+          <div class="grid-2" style="gap:12px;">
+            <div class="kpi" style="border-color:rgba(52,211,153,0.45);">
+              <div class="val ok">100%</div>
+              <div class="lbl">Recall (33/33)</div>
+            </div>
+            <div class="kpi" style="border-color:rgba(52,211,153,0.45);">
+              <div class="val ok">100%</div>
+              <div class="lbl">Purity (0 normal)</div>
+            </div>
+          </div>
+          <div class="card" style="padding:13px 16px;">
+            <p style="font-size:13px;">Every outside bridge is dropped in Step 1 because a random normal user shares almost no mutual friends with the bot clique — isolating the ring cleanly.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>Generated by draw_group.py (uses networkx when installed, built-in spring fallback otherwise)</span>
+      <span>Slide 8 / 12</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 9: PERFORMANCE & SCALING -->
+  <section class="slide" data-title="Performance & Scaling" data-notes="Now let us look at parallel performance at k = 10 on our 4-core / 8-logical-thread Intel Core i7-3770. On 500,000 accounts, OpenMP cuts total compute time from 1.482 seconds down to 0.219 seconds — a 6.76× speedup! Step 1 dominates almost all compute time (over 99% in OpenMP). MPI also speeds up at 500K, reaching 2.02× total speedup and 2.81× on Step 1 at 8 processes, though it pays broadcast and reduction overhead.">
+    <div class="eyebrow">08 · Parallel Performance</div>
+    <h2>Scaling: OpenMP vs MPI (<span class="code-inline">k = 10</span>)</h2>
+    <p class="subtitle">Intel Core i7-3770 (4 physical / 8 logical cores) · Latest measured run (<span class="code-inline">results/timings_*.csv</span>), file I/O excluded.</p>
+    <div class="body">
+      <div class="grid-2">
+        <div class="chart-wrap"><svg viewBox="0 0 560 290" class="chart-svg" role="img" aria-label="Parallel speedup at N=500,000">
+<line x1="50" y1="244.0" x2="536" y2="244.0" stroke="#253149" stroke-dasharray="3,4"/>
+<text x="42" y="248.0" fill="#8fa0bc" font-size="11" text-anchor="end">0×</text>
+<line x1="50" y1="191.5" x2="536" y2="191.5" stroke="#253149" stroke-dasharray="3,4"/>
+<text x="42" y="195.5" fill="#8fa0bc" font-size="11" text-anchor="end">2×</text>
+<line x1="50" y1="139.0" x2="536" y2="139.0" stroke="#253149" stroke-dasharray="3,4"/>
+<text x="42" y="143.0" fill="#8fa0bc" font-size="11" text-anchor="end">4×</text>
+<line x1="50" y1="86.5" x2="536" y2="86.5" stroke="#253149" stroke-dasharray="3,4"/>
+<text x="42" y="90.5" fill="#8fa0bc" font-size="11" text-anchor="end">6×</text>
+<line x1="50" y1="34.0" x2="536" y2="34.0" stroke="#253149" stroke-dasharray="3,4"/>
+<text x="42" y="38.0" fill="#8fa0bc" font-size="11" text-anchor="end">8×</text>
+<text x="50.0" y="262" fill="#8fa0bc" font-size="11" text-anchor="middle">1</text>
+<text x="212.0" y="262" fill="#8fa0bc" font-size="11" text-anchor="middle">2</text>
+<text x="374.0" y="262" fill="#8fa0bc" font-size="11" text-anchor="middle">4</text>
+<text x="536.0" y="262" fill="#8fa0bc" font-size="11" text-anchor="middle">8</text>
+<text x="293.0" y="282" fill="#9fb0c9" font-size="12" text-anchor="middle">Threads / MPI Processes</text>
+<text x="16" y="139.0" fill="#9fb0c9" font-size="12" text-anchor="middle" transform="rotate(-90 16 139.0)">Speedup</text>
+<polyline fill="none" stroke="#475569" stroke-width="1.8" stroke-dasharray="6,5" points="50.0,217.8 212.0,191.5 374.0,139.0 536.0,34.0"/>
+<text x="464.7" y="70.8" fill="#94a3b8" font-size="10.5" text-anchor="end">Ideal linear</text>
+<polyline fill="none" stroke="#38bdf8" stroke-width="2.8" points="50.0,217.8 212.0,187.7 374.0,144.9 536.0,66.4"/>
+<circle cx="50.0" cy="217.8" r="4.2" fill="#38bdf8" stroke="#0b0f17" stroke-width="1.2"/>
+<circle cx="212.0" cy="187.7" r="4.2" fill="#38bdf8" stroke="#0b0f17" stroke-width="1.2"/>
+<circle cx="374.0" cy="144.9" r="4.2" fill="#38bdf8" stroke="#0b0f17" stroke-width="1.2"/>
+<circle cx="536.0" cy="66.4" r="4.2" fill="#38bdf8" stroke="#0b0f17" stroke-width="1.2"/>
+<text x="538.0" y="90.4" fill="#38bdf8" font-size="11" font-weight="700" text-anchor="end">6.76×</text>
+<polyline fill="none" stroke="#a78bfa" stroke-width="2.8" stroke-dasharray="5,4" points="50.0,217.8 212.0,214.3 374.0,200.7 536.0,170.4"/>
+<circle cx="50.0" cy="217.8" r="4.2" fill="#a78bfa" stroke="#0b0f17" stroke-width="1.2"/>
+<circle cx="212.0" cy="214.3" r="4.2" fill="#a78bfa" stroke="#0b0f17" stroke-width="1.2"/>
+<circle cx="374.0" cy="200.7" r="4.2" fill="#a78bfa" stroke="#0b0f17" stroke-width="1.2"/>
+<circle cx="536.0" cy="170.4" r="4.2" fill="#a78bfa" stroke="#0b0f17" stroke-width="1.2"/>
+<text x="536.0" y="160.4" fill="#a78bfa" font-size="11" font-weight="700" text-anchor="end">2.81×</text>
+<polyline fill="none" stroke="#fb7185" stroke-width="2.8" points="50.0,217.8 212.0,215.0 374.0,209.6 536.0,190.9"/>
+<circle cx="50.0" cy="217.8" r="4.2" fill="#fb7185" stroke="#0b0f17" stroke-width="1.2"/>
+<circle cx="212.0" cy="215.0" r="4.2" fill="#fb7185" stroke="#0b0f17" stroke-width="1.2"/>
+<circle cx="374.0" cy="209.6" r="4.2" fill="#fb7185" stroke="#0b0f17" stroke-width="1.2"/>
+<circle cx="536.0" cy="190.9" r="4.2" fill="#fb7185" stroke="#0b0f17" stroke-width="1.2"/>
+<text x="536.0" y="208.9" fill="#fb7185" font-size="11" font-weight="700" text-anchor="end">2.02×</text>
+<text x="50" y="19" fill="#e6ecf5" font-size="13" font-weight="700">Speedup (N = 500K, k = 10)</text>
+<line x1="268" y1="15" x2="282" y2="15" stroke="#38bdf8" stroke-width="2.8"/>
+<text x="287" y="19" fill="#cbd5e1" font-size="10.5">OpenMP total</text>
+<line x1="358" y1="15" x2="372" y2="15" stroke="#a78bfa" stroke-width="2.8" stroke-dasharray="5,4"/>
+<text x="377" y="19" fill="#cbd5e1" font-size="10.5">MPI Step 1</text>
+<line x1="448" y1="15" x2="462" y2="15" stroke="#fb7185" stroke-width="2.8"/>
+<text x="467" y="19" fill="#cbd5e1" font-size="10.5">MPI total</text>
+</svg></div>
+        <div class="chart-wrap"><svg viewBox="0 0 560 290" class="chart-svg" role="img" aria-label="Runtime breakdown at N=500,000">
+<line x1="54" y1="238.0" x2="542" y2="238.0" stroke="#253149" stroke-dasharray="3,4"/>
+<text x="46" y="242.0" fill="#8fa0bc" font-size="11" text-anchor="end">0.0s</text>
+<line x1="54" y1="187.5" x2="542" y2="187.5" stroke="#253149" stroke-dasharray="3,4"/>
+<text x="46" y="191.5" fill="#8fa0bc" font-size="11" text-anchor="end">0.4s</text>
+<line x1="54" y1="137.0" x2="542" y2="137.0" stroke="#253149" stroke-dasharray="3,4"/>
+<text x="46" y="141.0" fill="#8fa0bc" font-size="11" text-anchor="end">0.8s</text>
+<line x1="54" y1="86.5" x2="542" y2="86.5" stroke="#253149" stroke-dasharray="3,4"/>
+<text x="46" y="90.5" fill="#8fa0bc" font-size="11" text-anchor="end">1.2s</text>
+<line x1="54" y1="36.0" x2="542" y2="36.0" stroke="#253149" stroke-dasharray="3,4"/>
+<text x="46" y="40.0" fill="#8fa0bc" font-size="11" text-anchor="end">1.6s</text>
+<line x1="298.0" y1="36" x2="298.0" y2="238" stroke="#334155" stroke-dasharray="4,4"/>
+<rect x="65.6" y="51.5" width="37.8" height="186.5" fill="#38bdf8" rx="2"/>
+<rect x="65.6" y="50.8" width="37.8" height="0.6" fill="#fbbf24"/>
+<text x="84.5" y="44.8" fill="#e6ecf5" font-size="10" font-weight="600" text-anchor="middle">1.48s</text>
+<text x="84.5" y="255" fill="#9fb0c9" font-size="10.5" text-anchor="middle">OMP 1</text>
+<rect x="126.6" y="151.0" width="37.8" height="87.0" fill="#38bdf8" rx="2"/>
+<text x="145.5" y="145.0" fill="#e6ecf5" font-size="10" font-weight="600" text-anchor="middle">0.69s</text>
+<text x="145.5" y="255" fill="#9fb0c9" font-size="10.5" text-anchor="middle">OMP 2</text>
+<rect x="187.6" y="188.8" width="37.8" height="49.2" fill="#38bdf8" rx="2"/>
+<text x="206.5" y="182.8" fill="#e6ecf5" font-size="10" font-weight="600" text-anchor="middle">0.39s</text>
+<text x="206.5" y="255" fill="#9fb0c9" font-size="10.5" text-anchor="middle">OMP 4</text>
+<rect x="248.6" y="210.7" width="37.8" height="27.3" fill="#38bdf8" rx="2"/>
+<text x="267.5" y="204.7" fill="#e6ecf5" font-size="10" font-weight="600" text-anchor="middle">0.22s</text>
+<text x="267.5" y="255" fill="#9fb0c9" font-size="10.5" text-anchor="middle">OMP 8</text>
+<rect x="309.6" y="70.2" width="37.8" height="167.8" fill="#fb7185" rx="2"/>
+<rect x="309.6" y="69.7" width="37.8" height="0.5" fill="#fbbf24"/>
+<text x="328.5" y="63.7" fill="#e6ecf5" font-size="10" font-weight="600" text-anchor="middle">1.33s</text>
+<text x="328.5" y="255" fill="#9fb0c9" font-size="10.5" text-anchor="middle">MPI 1</text>
+<rect x="370.6" y="89.8" width="37.8" height="148.2" fill="#fb7185" rx="2"/>
+<rect x="370.6" y="88.2" width="37.8" height="1.7" fill="#fbbf24"/>
+<rect x="370.6" y="85.6" width="37.8" height="2.5" fill="#818cf8" rx="2"/>
+<text x="389.5" y="79.6" fill="#e6ecf5" font-size="10" font-weight="600" text-anchor="middle">1.21s</text>
+<text x="389.5" y="255" fill="#9fb0c9" font-size="10.5" text-anchor="middle">MPI 2</text>
+<rect x="431.6" y="136.4" width="37.8" height="101.6" fill="#fb7185" rx="2"/>
+<rect x="431.6" y="114.2" width="37.8" height="22.2" fill="#fbbf24"/>
+<rect x="431.6" y="109.7" width="37.8" height="4.4" fill="#818cf8" rx="2"/>
+<text x="450.5" y="103.7" fill="#e6ecf5" font-size="10" font-weight="600" text-anchor="middle">1.02s</text>
+<text x="450.5" y="255" fill="#9fb0c9" font-size="10.5" text-anchor="middle">MPI 4</text>
+<rect x="492.6" y="178.2" width="37.8" height="59.8" fill="#fb7185" rx="2"/>
+<rect x="492.6" y="167.9" width="37.8" height="10.3" fill="#fbbf24"/>
+<rect x="492.6" y="154.8" width="37.8" height="13.0" fill="#818cf8" rx="2"/>
+<text x="511.5" y="148.8" fill="#e6ecf5" font-size="10" font-weight="600" text-anchor="middle">0.66s</text>
+<text x="511.5" y="255" fill="#9fb0c9" font-size="10.5" text-anchor="middle">MPI 8</text>
+<text x="54" y="19" fill="#e6ecf5" font-size="13" font-weight="700">Runtime (N = 500K, k = 10)</text>
+<rect x="284" y="9" width="10" height="10" rx="2" fill="#38bdf8"/>
+<text x="298" y="18" fill="#cbd5e1" font-size="10">OMP S1</text>
+<rect x="349" y="9" width="10" height="10" rx="2" fill="#fb7185"/>
+<text x="363" y="18" fill="#cbd5e1" font-size="10">MPI S1</text>
+<rect x="414" y="9" width="10" height="10" rx="2" fill="#fbbf24"/>
+<text x="428" y="18" fill="#cbd5e1" font-size="10">Step 2</text>
+<rect x="479" y="9" width="10" height="10" rx="2" fill="#818cf8"/>
+<text x="493" y="18" fill="#cbd5e1" font-size="10">Bcast</text>
+<text x="298.0" y="280" fill="#9fb0c9" font-size="11.5" text-anchor="middle">Compute time only (file I/O excluded)</text>
+</svg></div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Size (N)</th>
+            <th>OMP 1 th</th><th>OMP 8 th</th><th>OMP Speedup</th>
+            <th>MPI 1 proc</th><th>MPI 8 proc</th><th>MPI Total Sp.</th><th>MPI Step 1 Sp.</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>10K</strong></td><td>0.020 s</td><td><strong>0.005 s</strong></td><td class='ok'>4.16×</td><td>0.018 s</td><td>0.023 s</td><td class='warn'>0.76×</td><td class='accent'>3.38×</td></tr>
+<tr><td><strong>100K</strong></td><td>0.235 s</td><td><strong>0.036 s</strong></td><td class='ok'>6.48×</td><td>0.208 s</td><td>0.155 s</td><td class='warn'>1.34×</td><td class='accent'>2.35×</td></tr>
+<tr><td><strong>500K</strong></td><td>1.482 s</td><td><strong>0.219 s</strong></td><td class='ok'>6.76×</td><td>1.333 s</td><td>0.659 s</td><td class='warn'>2.02×</td><td class='accent'>2.81×</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="slide-footer">
+      <span>Note: slight run-to-run variance on 1-thread baseline (~1.33–1.48s at 500K); 8-thread OpenMP consistently finishes in ~0.22s</span>
+      <span>Slide 9 / 12</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 10: WHY OMP BEAT MPI -->
+  <section class="slide" data-title="Why OpenMP Outpaced MPI" data-notes="A great engineering question any supervisor will ask is: why did OpenMP get 6.76× while MPI got 2.02× at 500K? Three concrete reasons! First, contiguous blocks with the u < v rule create a triangle of work: with 2 ranks, rank 0 checks about 75% of all edges while rank 1 checks only 25%. Second, broadcasting the 5-million-edge CSR adds 0.103 seconds before compute even starts, and each round reduces and broadcasts 500,000 labels. Third, running 8 processes on 4 physical cores adds OS contention. In future work, cyclic/edge-balanced partitioning and Allreduce/sparse updates would close that gap.">
+    <div class="eyebrow">09 · Engineering Analysis</div>
+    <h2>Why Did OpenMP Outpace MPI?</h2>
+    <p class="subtitle">Three measurable bottlenecks explain the gap — and show exactly how to optimize distributed runs further.</p>
+    <div class="body">
+      <div class="card">
+        <h3>1. Contiguous Block Load Imbalance (<span class="code-inline">u &lt; v</span> Triangle)</h3>
+        <p style="margin-bottom:12px;">Because each rank owns a contiguous range of IDs and tests only <span class="code-inline">u &lt; v</span>, lower-ID ranks have far more neighbors with <span class="code-inline">v &gt; u</span> (assuming shuffled IDs):</p>
+        <div style="font-size:12px; color:var(--muted); margin-bottom:5px;">Example with <strong>2 MPI ranks</strong> (expected share of edges checked):</div>
+        <div class="imb-bar" style="margin-bottom:10px;">
+          <div class="imb-seg" style="width:75%; background:#fb7185;">Rank 0 (u ∈ [0, N/2)): ~75% of edges</div>
+          <div class="imb-seg" style="width:25%; background:#38bdf8;">Rank 1: ~25%</div>
+        </div>
+        <div style="font-size:12px; color:var(--muted); margin-bottom:5px;">Example with <strong>4 MPI ranks</strong> (expected share: 7/16, 5/16, 3/16, 1/16):</div>
+        <div class="imb-bar">
+          <div class="imb-seg" style="width:43.75%; background:#fb7185;">Rank 0 (44%)</div>
+          <div class="imb-seg" style="width:31.25%; background:#fbbf24;">Rank 1 (31%)</div>
+          <div class="imb-seg" style="width:18.75%; background:#818cf8;">R2 (19%)</div>
+          <div class="imb-seg" style="width:6.25%; background:#34d399; font-size:10px;">R3</div>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="card indigo">
+          <h3>2. Broadcast Overhead</h3>
+          <p><span class="code-inline">MPI_Bcast</span> copies the full 5M-edge CSR to every rank: <strong>0.103 s</strong> at 8 ranks — nearly half of OpenMP’s <em>entire</em> runtime (0.219 s).</p>
+        </div>
+        <div class="card bot">
+          <h3>3. Per-Round Reductions</h3>
+          <p>Each round runs <span class="code-inline">MPI_Reduce</span> + <span class="code-inline">MPI_Bcast</span> on 500,000 ints: Step 2 grew from <strong>0.0041 s</strong> (1 proc) to <strong>0.0816 s</strong> (8 procs) vs <strong>0.0028 s</strong> in OpenMP.</p>
+        </div>
+        <div class="card ok">
+          <h3>How to Improve (Future)</h3>
+          <p>Use <strong>cyclic ID striping</strong> or edge-balanced blocks, <strong>sparse active-label sync</strong>, and test across multiple physical nodes where RAM &amp; cores scale out.</p>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>OpenMP avoids imbalance automatically via schedule(dynamic, 64) over shared memory</span>
+      <span>Slide 10 / 12</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 11: RPC & DASHBOARD -->
+  <section class="slide" data-title="RPC Service & Dashboard" data-notes="Detection results are only useful if analysts can query them. We built two interfaces: first, a threaded Python XML-RPC server with two distinct clients — one for account lookups and one for top-groups reports — tested running concurrently for 20 rounds with zero errors and proper Fault handling for invalid IDs. Second, our zero-dependency interactive web dashboard lets you explore detected groups, zoom into subgraphs, inspect k-sweep and scaling charts, and even trigger live OpenMP runs right from the browser.">
+    <div class="eyebrow">10 · Serving &amp; Interactive UI</div>
+    <h2>Multi-Client XML-RPC &amp; Web Dashboard</h2>
+    <p class="subtitle">Both services load the 500,000-account detection results directly with zero extra Python packages beyond the standard library.</p>
+    <div class="body">
+      <div class="grid-2">
+        <div class="card accent">
+          <h3><span class="pill cyan">Part C</span> Threaded XML-RPC Service</h3>
+          <ul class="clean" style="margin-bottom:12px;">
+            <li><strong><span class="code-inline">rpc_server.py</span></strong>: <span class="code-inline">ThreadingMixIn</span> + <span class="code-inline">SimpleXMLRPCServer</span></li>
+            <li><strong><span class="code-inline">check_account(id)</span></strong> → group ID &amp; size (raises clear <span class="code-inline">Fault 1/2</span> on invalid ID)</li>
+            <li><strong><span class="code-inline">largest_groups(n)</span></strong> → top <span class="code-inline">n</span> groups with sizes</li>
+            <li>Tested concurrent <span class="code-inline">client_lookup.py</span> + <span class="code-inline">client_report.py</span> (20 rounds each, 0 errors)</li>
+          </ul>
+          <pre class="cmd">[lookup] account=53 group=53 group_size=54
+[report] 1. group=408 size=230  2. group=3184 size=60 ...
+[ERROR]  id='999999999' -> Fault 2: Account id 999999999 not found</pre>
+        </div>
+        <div class="card indigo">
+          <h3><span class="pill indigo">Bonus</span> Interactive Web Dashboard</h3>
+          <ul class="clean" style="margin-bottom:12px;">
+            <li><strong><span class="code-inline">dashboard_server.py</span> + <span class="code-inline">frontend/</span></strong> (pure HTML/CSS/JS)</li>
+            <li>Interactive subgraph explorer for any detected bot group</li>
+            <li>Live charts over <span class="code-inline">k_sweep.csv</span>, <span class="code-inline">timings_omp.csv</span>, and <span class="code-inline">timings_mpi.csv</span></li>
+            <li>Account lookup bar + <strong>live <span class="code-inline">bots_omp</span> execution</strong> from the UI</li>
+          </ul>
+          <pre class="cmd">python dashboard_server.py --port 8080 --open
+# Opens http://127.0.0.1:8080</pre>
+        </div>
+      </div>
+      <div class="card" style="padding:13px 18px; display:flex; align-items:center; justify-content:space-between;">
+        <span style="font-size:13.5px; color:#cbd5e1;"><strong>Top detected group at 500K, k = 10:</strong> <span class="code-inline">group=408 (size=230)</span> is the normal hub cluster; #2–#21 are the <strong>20 exact bot rings</strong> (sizes 21–60).</span>
+        <span class="pill green">Verified Live</span>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>Both servers run cleanly on localhost with Python 3.11 stdlib only</span>
+      <span>Slide 11 / 12</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 12: CONCLUSION & DEMO -->
+  <section class="slide" data-title="Conclusion & Demo" data-notes="To wrap up: we built and verified the full Social Media Bot Network Finder end to end. At k = 15, it catches all 20 bot groups across 10K, 100K, and 500K accounts while flagging only 114 normal accounts out of half a million. OpenMP hits 6.76× speedup on 8 logical threads, MPI matches output identically, and both the XML-RPC service and interactive dashboard are ready for a live demo right now. Happy to take your questions!">
+    <div class="eyebrow">11 · Summary &amp; Live Demo</div>
+    <h2>Key Takeaways &amp; Ready-to-Run Demo</h2>
+    <p class="subtitle">Complete, reproducible, and verified from raw graph generation to live interactive exploration.</p>
+    <div class="body">
+      <div class="grid-2">
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div class="card ok" style="padding:14px 18px;">
+            <strong style="color:var(--ok);">1. Accurate Detection</strong>
+            <p style="margin-top:4px;"><strong>20 / 20</strong> bot groups found for <span class="code-inline">k = 2–15</span>; at <span class="code-inline">k = 15</span> only <strong>114</strong> normal accounts flagged out of 500,000 (0.02%).</p>
+          </div>
+          <div class="card accent" style="padding:14px 18px;">
+            <strong style="color:var(--accent);">2. Fast Parallel Scaling</strong>
+            <p style="margin-top:4px;">500K graph solved in <strong>0.219 s</strong> with OpenMP (<strong>6.76×</strong> speedup at 8 threads) and <strong>0.659 s</strong> with MPI (<strong>2.02×</strong>).</p>
+          </div>
+          <div class="card indigo" style="padding:14px 18px;">
+            <strong style="color:var(--accent-2);">3. Identical &amp; Explainable</strong>
+            <p style="margin-top:4px;">OpenMP and MPI outputs match byte-for-byte; imbalance from <span class="code-inline">u &lt; v</span> + CSR broadcast explains the MPI gap clearly.</p>
+          </div>
+          <div class="card bot" style="padding:14px 18px;">
+            <strong style="color:var(--bot);">4. Usable Interfaces</strong>
+            <p style="margin-top:4px;">Threaded XML-RPC service, dual CLI clients, <span class="code-inline">bot_group.png</span> visualization, and live web dashboard.</p>
+          </div>
+        </div>
+
+        <div class="card" style="display:flex; flex-direction:column; gap:12px; justify-content:center;">
+          <h3>Live Demo Commands</h3>
+          <div style="font-size:11.5px; color:var(--accent); font-weight:700; text-transform:uppercase; letter-spacing:0.06em;">Full Pipeline (Linux/WSL or Git Bash)</div>
+          <pre class="cmd">bash run_all.sh</pre>
+          <div style="font-size:11.5px; color:var(--accent); font-weight:700; text-transform:uppercase; letter-spacing:0.06em;">Interactive Web Dashboard</div>
+          <pre class="cmd">python dashboard_server.py --port 8080 --open</pre>
+          <div style="font-size:11.5px; color:var(--accent); font-weight:700; text-transform:uppercase; letter-spacing:0.06em;">XML-RPC Server &amp; Concurrent Clients</div>
+          <pre class="cmd">python rpc_server.py results/result_500000_k10.txt --port 8000
+python client_lookup.py 53 --url http://127.0.0.1:8000
+python client_report.py 10 --url http://127.0.0.1:8000</pre>
+          <div style="margin-top:8px; text-align:center; font-size:20px; font-weight:800; color:#f8fafc;">Thank You — Questions?</div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>All source, CSVs, REPORT.md, bot_group.png &amp; dashboard included in repository</span>
+      <span>Slide 12 / 12</span>
+    </div>
+  </section>
+
+</div>
+
+<!-- Progress & Controls -->
+<div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+<div class="controls">
+  <div class="ctrl-group">
+    <button class="ctrl" id="prevBtn" onclick="go(-1)">← Prev</button>
+    <span class="counter" id="counter">1 / 12</span>
+    <button class="ctrl" id="nextBtn" onclick="go(1)">Next →</button>
+  </div>
+  <div class="hint">Keys: <strong>← / →</strong> Navigate · <strong>N</strong> Notes · <strong>O</strong> Overview · <strong>F</strong> Fullscreen · <strong>Ctrl+P</strong> PDF</div>
+  <div class="ctrl-group">
+    <button class="ctrl" id="notesBtn" onclick="toggleNotes()">Notes (N)</button>
+    <button class="ctrl" id="overviewBtn" onclick="toggleOverview()">Grid (O)</button>
+    <button class="ctrl" onclick="toggleFullscreen()">Fullscreen (F)</button>
+    <button class="ctrl" onclick="window.print()">Print / PDF</button>
+  </div>
+</div>
+
+<!-- Speaker Notes Panel -->
+<aside class="notes-panel" id="notesPanel">
+  <div class="nt">Speaker Notes</div>
+  <p id="notesText"></p>
+</aside>
+
+<!-- Slide Overview Overlay -->
+<div class="overview" id="overview">
+  <div class="overview-grid" id="overviewGrid"></div>
+</div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  let idx = 0;
+
+  const counterEl = document.getElementById('counter');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const fillEl = document.getElementById('progressFill');
+  const notesPanel = document.getElementById('notesPanel');
+  const notesText = document.getElementById('notesText');
+  const notesBtn = document.getElementById('notesBtn');
+  const overviewEl = document.getElementById('overview');
+  const overviewGrid = document.getElementById('overviewGrid');
+  const overviewBtn = document.getElementById('overviewBtn');
+
+  function buildOverview() {
+    overviewGrid.innerHTML = '';
+    slides.forEach((s, i) => {
+      const d = document.createElement('div');
+      d.className = 'thumb' + (i === idx ? ' current' : '');
+      d.innerHTML = `<div class="tn">SLIDE ${i + 1}</div><div class="tt">${s.dataset.title || 'Slide ' + (i+1)}</div>`;
+      d.onclick = () => { show(i); toggleOverview(false); };
+      overviewGrid.appendChild(d);
+    });
+  }
+
+  function show(newIdx) {
+    idx = Math.max(0, Math.min(total - 1, newIdx));
+    slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+    counterEl.textContent = `${idx + 1} / ${total}`;
+    prevBtn.disabled = idx === 0;
+    nextBtn.disabled = idx === total - 1;
+    fillEl.style.width = `${((idx + 1) / total) * 100}%`;
+    notesText.textContent = slides[idx].dataset.notes || 'No notes for this slide.';
+    location.hash = `slide-${idx + 1}`;
+    if (overviewEl.classList.contains('open')) buildOverview();
+  }
+
+  function go(delta) { show(idx + delta); }
+
+  function toggleNotes(force) {
+    const open = force !== undefined ? force : !notesPanel.classList.contains('open');
+    notesPanel.classList.toggle('open', open);
+    notesBtn.classList.toggle('active', open);
+  }
+
+  function toggleOverview(force) {
+    const open = force !== undefined ? force : !overviewEl.classList.contains('open');
+    overviewEl.classList.toggle('open', open);
+    overviewBtn.classList.toggle('active', open);
+    if (open) buildOverview();
+  }
+
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen?.();
+    } else {
+      document.exitFullscreen?.();
+    }
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+      e.preventDefault(); go(1);
+    } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+      e.preventDefault(); go(-1);
+    } else if (e.key === 'Home') {
+      show(0);
+    } else if (e.key === 'End') {
+      show(total - 1);
+    } else if (e.key.toLowerCase() === 'n') {
+      toggleNotes();
+    } else if (e.key.toLowerCase() === 'o' || e.key.toLowerCase() === 'g') {
+      toggleOverview();
+    } else if (e.key.toLowerCase() === 'f') {
+      toggleFullscreen();
+    } else if (e.key === 'Escape') {
+      toggleOverview(false); toggleNotes(false);
+    }
+  });
+
+  // Load slide from URL hash if present
+  const m = location.hash.match(/slide-(\d+)/);
+  show(m ? Math.max(0, Math.min(total - 1, parseInt(m[1], 10) - 1)) : 0);
+</script>
+</body>
+</html>
